@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Quiz gratuito sobre segurança e cidadania na internet.">
+<title>Quiz de Inclusão Digital</title>
+<style>
+  :root {
+    --fundo: #f4f7f9; --cartao: #ffffff; --texto: #16232e; --suave: #4a5b68;
+    --linha: #b9c6cf; --marca: #0f4c75; --marca-texto: #ffffff; --selecao: #e2eff8;
+    --certo: #14663a; --certo-fundo: #e5f5eb; --errado: #a12622; --errado-fundo: #fcebea;
+    --escala: 1;
+  }
+  body.contraste {
+    --fundo: #000; --cartao: #000; --texto: #fff; --suave: #fff; --linha: #fff;
+    --marca: #ffe600; --marca-texto: #000; --selecao: #333300;
+    --certo: #7dff9b; --certo-fundo: #002b0e; --errado: #ffb3ae; --errado-fundo: #3a0000;
+  }
+  * { box-sizing: border-box; }
+  html { font-size: calc(18px * var(--escala)); }
+  body { margin: 0; background: var(--fundo); color: var(--texto); line-height: 1.5;
+         font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+  .topo { background: var(--marca); color: var(--marca-texto); }
+  .topo > div, main, footer { max-width: 46rem; margin: 0 auto; padding: .75rem 1rem; }
+  .topo > div { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+  .topo strong { font-size: 1.05rem; }
+  .ajustes { display: flex; flex-wrap: wrap; gap: .4rem; }
+  .ajustes button { background: transparent; color: inherit; border: 2px solid currentColor; padding: .3rem .7rem; }
+  h1 { font-size: 1.5rem; line-height: 1.25; margin: .75rem 0 .5rem; }
+  h2 { font-size: 1.15rem; margin: 1.5rem 0 .5rem; }
+  h1:focus { outline: none; }
+  p { margin: .5rem 0; }
+  button, select { font: inherit; min-height: 48px; border-radius: 8px; cursor: pointer; }
+  button:focus-visible, select:focus-visible, input:focus-visible + span { outline: 4px solid #f2a100; outline-offset: 2px; }
+  .botao { background: var(--marca); color: var(--marca-texto); border: 2px solid var(--marca);
+           padding: .6rem 1.2rem; font-weight: 600; }
+  .botao.leve { background: transparent; color: var(--marca); }
+  .botao[disabled] { opacity: .5; cursor: not-allowed; }
+  .acoes { display: flex; flex-wrap: wrap; gap: .6rem; margin: 1rem 0; }
+  select { width: 100%; padding: .4rem .6rem; border: 2px solid var(--linha); background: var(--cartao); color: var(--texto); }
+  .temas { display: grid; gap: .7rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); }
+  .tema { text-align: left; background: var(--cartao); color: var(--texto); border: 2px solid var(--linha); padding: .8rem 1rem; }
+  .tema:hover { border-color: var(--marca); }
+  .tema b { display: block; color: var(--marca); }
+  .tema span { color: var(--suave); font-size: .9rem; }
+  progress { width: 100%; height: 14px; accent-color: var(--marca); }
+  fieldset { border: 0; padding: 0; margin: 1rem 0; min-width: 0; }
+  legend { font-size: 1.25rem; font-weight: 600; padding: 0; margin-bottom: .75rem; line-height: 1.35; }
+  .opcao { display: flex; gap: .7rem; align-items: center; background: var(--cartao); border: 2px solid var(--linha);
+           border-radius: 8px; padding: .7rem .9rem; margin-bottom: .6rem; cursor: pointer; min-height: 48px; }
+  .opcao { flex-wrap: wrap; }
+  .opcao > span:first-of-type { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; }
+  h1, h2, legend, p, li, button { overflow-wrap: anywhere; }
+  button { max-width: 100%; }
+  .opcao input { width: 1.3rem; height: 1.3rem; flex: none; accent-color: var(--marca); }
+  .opcao:has(input:checked:enabled) { border-color: var(--marca); background: var(--selecao); }
+  .opcao.certa { border-color: var(--certo); background: var(--certo-fundo); }
+  .opcao.errada { border-color: var(--errado); background: var(--errado-fundo); }
+  .marca-op { margin-left: auto; font-weight: 700; white-space: nowrap; }
+  .certa .marca-op { color: var(--certo); } .errada .marca-op { color: var(--errado); }
+  @media (max-width: 32rem) { .marca-op { flex: 1 0 100%; padding-left: 2rem; } }
+  .retorno { border: 2px solid; border-radius: 8px; padding: .8rem 1rem; }
+  .retorno.certa { border-color: var(--certo); background: var(--certo-fundo); }
+  .retorno.errada { border-color: var(--errado); background: var(--errado-fundo); }
+  .retorno b { font-size: 1.1rem; }
+  .pontos { font-size: 2.6rem; font-weight: 700; color: var(--marca); line-height: 1.1; }
+  .rolagem { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; background: var(--cartao); }
+  th, td { border: 1px solid var(--linha); padding: .45rem .6rem; text-align: left; }
+  footer { color: var(--suave); font-size: .85rem; padding-bottom: 2rem; }
+  footer button { background: none; border: 0; color: var(--marca); text-decoration: underline; padding: 0; }
+</style>
+</head>
+<body>
+<header class="topo"><div>
+  <strong>Quiz de Inclusão Digital</strong>
+  <div class="ajustes">
+    <button type="button" id="menor" aria-label="Diminuir letra">A−</button>
+    <button type="button" id="maior" aria-label="Aumentar letra">A+</button>
+    <button type="button" id="contraste" aria-pressed="false">Contraste</button>
+  </div>
+</div></header>
+<main id="tela"></main>
+<footer>
+  <p>Nenhum nome, telefone ou documento é pedido. As respostas ficam somente neste aparelho.</p>
+  <button type="button" id="responsavel">Área do responsável</button>
+</footer>
+
+<script>
+"use strict";
+
+// ---------- Banco de perguntas (a primeira opção é sempre a correta; a tela embaralha) ----------
+window.BANCO = {
+  senhas: { nome: "Senhas e contas", resumo: "Como proteger o celular e as contas", perguntas: [
+    { id: "S1", texto: "Qual destas senhas é a mais segura?",
+      opcoes: ["Girafa-Pula7-Janela", "123456", "maria1980"],
+      porque: "Senhas longas, com palavras que não têm ligação entre si, são difíceis de adivinhar e fáceis de lembrar. Números em sequência, nomes e datas são os primeiros que os golpistas tentam." },
+    { id: "S2", texto: "Chegou no seu celular um código que você não pediu. Alguém liga e pede esse código. O que fazer?",
+      opcoes: ["Não passar e desligar", "Passar, se a pessoa for educada", "Passar só a metade do código"],
+      porque: "Esse código é a chave da sua conta. Quem pede está tentando entrar nela. Nenhuma empresa séria pede o código por telefone." },
+    { id: "S3", texto: "Para que serve a verificação em duas etapas?",
+      opcoes: ["Pedir mais uma confirmação além da senha", "Deixar a internet mais rápida", "Trocar a senha sozinha todo mês"],
+      porque: "Com ela ligada, mesmo que alguém descubra a sua senha, ainda falta a segunda confirmação para entrar na conta." },
+    { id: "S4", texto: "É uma boa ideia usar a mesma senha em todos os lugares?",
+      opcoes: ["Não, cada conta deve ter a sua", "Sim, assim eu não esqueço", "Sim, se a senha for bem grande"],
+      porque: "Se um site tiver a senha roubada, os golpistas testam a mesma senha no e-mail, no banco e nas redes sociais. Vale anotar em um caderno guardado em casa ou usar um gerenciador de senhas." },
+    { id: "S5", texto: "Você usou o computador da escola ou de uma lan house. O que fazer ao terminar?",
+      opcoes: ["Clicar em “Sair” em todas as contas", "Só desligar a tela", "Salvar a senha para a próxima vez"],
+      porque: "Se a conta ficar aberta, a próxima pessoa pode ler suas mensagens e se passar por você. Sempre saia da conta e nunca salve a senha em computador que não é seu." }
+  ]},
+  golpes: { nome: "Golpes na internet", resumo: "Pix, WhatsApp, links e falsas promoções", perguntas: [
+    { id: "G1", texto: "Seu neto manda mensagem de um número novo pedindo um Pix urgente. Qual é o primeiro passo?",
+      opcoes: ["Ligar para o número antigo dele e confirmar", "Fazer o Pix logo, pois é urgente", "Mandar um valor menor"],
+      porque: "Usar a foto e o nome de um parente é um golpe muito comum. A pressa é a arma do golpista. Ligue e ouça a voz da pessoa antes de mandar dinheiro." },
+    { id: "G2", texto: "Uma mensagem diz: “Você ganhou um celular! Clique aqui”. O que fazer?",
+      opcoes: ["Não clicar e apagar a mensagem", "Clicar só para ver o que é", "Enviar para os amigos também ganharem"],
+      porque: "Prêmio de sorteio em que você não entrou é isca. O link pode roubar seus dados ou instalar um programa ruim no aparelho." },
+    { id: "G3", texto: "Alguém liga dizendo ser do banco e pede a sua senha. O que isso significa?",
+      opcoes: ["É golpe: banco não pede senha por telefone", "É normal, o banco precisa conferir", "É seguro se souberem o meu nome"],
+      porque: "O banco nunca pede sua senha. Golpistas podem saber seu nome e até seu CPF. Desligue e ligue você mesmo para o número que está no verso do cartão." },
+    { id: "G4", texto: "Você percebeu que caiu em um golpe do Pix. O que fazer?",
+      opcoes: ["Avisar o banco na hora e registrar ocorrência", "Esperar alguns dias para ver se devolvem", "Não contar a ninguém"],
+      porque: "Quanto mais rápido o banco souber, maior a chance de bloquear o dinheiro pelo mecanismo de devolução do Pix. Cair em golpe não é motivo de vergonha: a culpa é do golpista." },
+    { id: "G5", texto: "Uma loja que você não conhece vende uma TV pela metade do preço, só no Pix. O que é melhor?",
+      opcoes: ["Pesquisar a loja e desconfiar do preço", "Comprar logo antes que acabe", "Pagar e depois pesquisar a loja"],
+      porque: "Preço bom demais, pressa e pagamento só por Pix são sinais de loja falsa. Procure reclamações, CNPJ e endereço antes de pagar." }
+  ]},
+  fakenews: { nome: "Notícias falsas", resumo: "Como checar antes de compartilhar", perguntas: [
+    { id: "F1", texto: "Você recebeu uma notícia assustadora no grupo da família. O que fazer primeiro?",
+      opcoes: ["Procurar se sites de notícia conhecidos também publicaram", "Repassar para avisar todo mundo", "Acreditar, pois veio da família"],
+      porque: "Quem você ama também pode ser enganado. Se a notícia for verdadeira e importante, vários jornais conhecidos vão falar dela." },
+    { id: "F2", texto: "Qual destes sinais é comum em notícia falsa?",
+      opcoes: ["O pedido “compartilhe antes que apaguem!”", "O nome de quem escreveu", "A data de publicação"],
+      porque: "Pressa e exagero servem para você compartilhar sem pensar. Notícia séria mostra autor, data e de onde veio a informação." },
+    { id: "F3", texto: "Um vídeo mostra uma pessoa famosa vendendo um remédio milagroso. Dá para confiar?",
+      opcoes: ["Não, o vídeo pode ter sido feito por computador", "Sim, pois dá para ver o rosto dela", "Sim, se tiver muitas curtidas"],
+      porque: "Hoje a inteligência artificial consegue imitar rosto e voz. Confira no perfil oficial da pessoa e, sobre remédio, pergunte no posto de saúde." },
+    { id: "F4", texto: "A foto é verdadeira, mas é de dez anos atrás e foi enviada como se fosse de hoje. Isso é desinformação?",
+      opcoes: ["Sim, porque engana sobre quando aconteceu", "Não, porque a foto é verdadeira", "Só se a foto estiver borrada"],
+      porque: "Foto real fora de contexto também engana. Sempre confira a data e o lugar." },
+    { id: "F5", texto: "Você percebeu que compartilhou uma notícia falsa. O que é melhor fazer?",
+      opcoes: ["Apagar e avisar que era falsa", "Deixar para lá", "Sair do grupo sem falar nada"],
+      porque: "Todo mundo erra. Avisar o grupo impede que a mentira continue circulando e ajuda as outras pessoas a ficarem atentas." }
+  ]},
+  cidadania: { nome: "Respeito e privacidade", resumo: "Direitos, deveres e convivência na rede", perguntas: [
+    { id: "C1", texto: "Um colega está sendo humilhado em um grupo de mensagens. Qual é a melhor atitude?",
+      opcoes: ["Apoiar o colega, guardar provas e avisar um adulto ou responsável", "Rir, para não ser o próximo", "Ficar quieto, pois é só brincadeira"],
+      porque: "Humilhar alguém de forma repetida pela internet é cyberbullying, e no Brasil isso é crime. Guardar as mensagens ajuda a provar o que aconteceu." },
+    { id: "C2", texto: "Antes de publicar a foto de outra pessoa, o que você deve fazer?",
+      opcoes: ["Pedir autorização a ela", "Nada, a foto é minha", "Só colocar um filtro bonito"],
+      porque: "Cada pessoa tem direito sobre a própria imagem. No caso de crianças, quem autoriza são os pais ou responsáveis." },
+    { id: "C3", texto: "Qual destas informações NÃO deve ser publicada em rede social?",
+      opcoes: ["O endereço de casa e o horário em que ela fica vazia", "Uma receita de bolo", "O nome de uma música"],
+      porque: "Endereço, documentos e rotina ajudam criminosos. Prefira postar as fotos da viagem só depois de voltar." },
+    { id: "C4", texto: "Uma criança conversa em um jogo com um desconhecido, que pede uma foto e segredo. O que ela deve fazer?",
+      opcoes: ["Não enviar e contar a um adulto de confiança", "Enviar, se ele for legal", "Guardar segredo, como ele pediu"],
+      porque: "Adulto que pede segredo a uma criança é sinal de perigo. Bloqueie, guarde a conversa e procure ajuda. O Disque 100 recebe denúncias de graça, a qualquer hora." },
+    { id: "C5", texto: "Um aplicativo de lanterna pede acesso aos seus contatos e às suas mensagens. O que fazer?",
+      opcoes: ["Negar, pois ele não precisa disso para funcionar", "Aceitar tudo para usar logo", "Aceitar, pois todo aplicativo pede"],
+      porque: "Um aplicativo só deve pedir o que precisa para funcionar. A Lei Geral de Proteção de Dados (LGPD) protege as suas informações pessoais." }
+  ]}
+};
+const FAIXAS = ["Até 11 anos", "12 a 17 anos", "18 a 59 anos", "60 anos ou mais"];
+const NOTAS = ["Sim", "Mais ou menos", "Não"];
+const TESTE = new URLSearchParams(location.search).has("teste");
+const CHAVE = TESTE ? "quiz-teste" : "quiz-resultados";
+
+// ---------- Utilidades ----------
+const tela = document.getElementById("tela");
+let estado = null;            // partida em andamento
+let faixaAtual = "";
+let memoria = [];             // usado se o navegador bloquear o armazenamento
+let semArmazenamento = false;
+
+function embaralhar(lista) {
+  const a = lista.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function lerResultados() {
+  if (semArmazenamento) return memoria;
+  try { return JSON.parse(localStorage.getItem(CHAVE)) || []; }
+  catch (e) { return memoria; }
+}
+function gravarResultados(lista) {
+  memoria = lista;
+  try { localStorage.setItem(CHAVE, JSON.stringify(lista)); }
+  catch (e) { semArmazenamento = true; }
+}
+function calar() { if ("speechSynthesis" in window) speechSynthesis.cancel(); }
+function falar(texto) {
+  if (!("speechSynthesis" in window)) return;
+  calar();
+  const fala = new SpeechSynthesisUtterance(texto);
+  fala.lang = "pt-BR"; fala.rate = 0.9;
+  speechSynthesis.speak(fala);
+}
+function mostrar(html) {
+  calar();
+  tela.innerHTML = html;
+  window.scrollTo(0, 0);
+  const alvo = tela.querySelector("[data-foco]");
+  if (alvo) alvo.focus({ preventScroll: true });
+}
+const $ = id => document.getElementById(id);
+const porcento = (parte, todo) => todo ? Math.round(100 * parte / todo) : 0;
+
+// ---------- Tela inicial: escolher um tema ----------
+function telaInicio() {
+  estado = null;
+  const temas = Object.entries(BANCO).map(([id, t]) =>
+    `<button type="button" class="tema" data-tema="${id}"><b>${t.nome}</b><span>${t.resumo}</span></button>`).join("");
+  mostrar(`
+    <h1 tabindex="-1" data-foco>Aprenda a usar a internet com segurança</h1>
+    <p>São perguntas curtas. Se errar, não tem problema: a resposta é explicada na hora.</p>
+    <h2><label for="faixa">Sua idade (opcional)</label></h2>
+    <select id="faixa"><option value="">Prefiro não dizer</option>
+      ${FAIXAS.map(f => `<option${f === faixaAtual ? " selected" : ""}>${f}</option>`).join("")}</select>
+    <h2>Escolha um tema para começar</h2>
+    <div class="temas">${temas}
+      <button type="button" class="tema" data-tema="misto"><b>Um pouco de tudo</b><span>8 perguntas, duas de cada tema</span></button>
+    </div>`);
+  $("faixa").onchange = e => { faixaAtual = e.target.value; };
+  tela.querySelectorAll(".tema").forEach(b => { b.onclick = () => iniciar(b.dataset.tema); });
+}
+
+// ---------- Partida ----------
+function iniciar(tema) {
+  const perguntas = tema === "misto"
+    ? embaralhar(Object.values(BANCO).flatMap(t => embaralhar(t.perguntas).slice(0, 2)))
+    : embaralhar(BANCO[tema].perguntas);
+  estado = { tema, nome: tema === "misto" ? "Um pouco de tudo" : BANCO[tema].nome,
+             perguntas, atual: 0, acertos: 0, erros: [] };
+  telaPergunta();
+}
+function telaPergunta() {
+  const p = estado.perguntas[estado.atual], total = estado.perguntas.length, n = estado.atual + 1;
+  const opcoes = embaralhar(p.opcoes.map((texto, i) => ({ texto, certa: i === 0 })));
+  mostrar(`
+    <p tabindex="-1" data-foco>${estado.nome}: pergunta ${n} de ${total}</p>
+    <progress max="${total}" value="${n}" aria-label="Andamento do quiz"></progress>
+    <form id="form"><fieldset id="grupo"><legend>${p.texto}</legend>
+      ${opcoes.map((o, i) => `<label class="opcao"><input type="radio" name="op" value="${i}"><span>${o.texto}</span></label>`).join("")}
+    </fieldset>
+    <div id="retorno" aria-live="polite"></div>
+    <div class="acoes">
+      <button class="botao" id="confirmar" disabled>Confirmar resposta</button>
+      <button type="button" class="botao leve" id="ouvir">Ouvir a pergunta</button>
+    </div></form>
+    <div class="acoes">
+      <button type="button" class="botao leve" id="reiniciar">Reiniciar</button>
+      <button type="button" class="botao leve" id="trocar">Trocar de tema</button>
+    </div>`);
+  let respondida = false;
+  $("grupo").onchange = () => { $("confirmar").disabled = false; };
+  $("ouvir").onclick = () => falar(respondida ? p.porque
+    : p.texto + ". " + opcoes.map((o, i) => `Opção ${i + 1}: ${o.texto}`).join(". "));
+  $("reiniciar").onclick = () => iniciar(estado.tema);
+  $("trocar").onclick = telaInicio;
+  $("form").onsubmit = ev => {
+    ev.preventDefault();
+    if (respondida) { avancar(); return; }
+    const marcada = tela.querySelector("input[name=op]:checked");
+    if (!marcada) return;
+    respondida = true;
+    calar();
+    const acertou = opcoes[marcada.value].certa;
+    if (acertou) estado.acertos++; else estado.erros.push(p.id);
+    tela.querySelectorAll(".opcao").forEach((rotulo, i) => {
+      rotulo.firstChild.disabled = true;
+      const classe = opcoes[i].certa ? "certa" : (String(i) === marcada.value ? "errada" : "");
+      if (!classe) return;
+      rotulo.classList.add(classe);
+      rotulo.insertAdjacentHTML("beforeend",
+        `<span class="marca-op">${classe === "certa" ? "✔ Certa" : "✘ Sua escolha"}</span>`);
+    });
+    $("retorno").innerHTML = `<div class="retorno ${acertou ? "certa" : "errada"}">
+      <b>${acertou ? "Isso mesmo!" : "Ainda não foi dessa vez."}</b><p>${p.porque}</p></div>`;
+    $("confirmar").textContent = n < total ? "Próxima pergunta" : "Ver minha pontuação";
+    $("ouvir").textContent = "Ouvir a explicação";
+    $("confirmar").focus({ preventScroll: true });
+    $("retorno").scrollIntoView({ block: "nearest" });
+  };
+}
+function avancar() {
+  estado.atual++;
+  if (estado.atual < estado.perguntas.length) telaPergunta(); else telaFinal();
+}
+
+// ---------- Pontuação final ----------
+function telaFinal() {
+  const total = estado.perguntas.length, { acertos, tema } = estado, taxa = porcento(acertos, total);
+  const registro = { quando: new Date().toISOString(), faixa: faixaAtual || "Não informada", tema: estado.nome,
+    acertos, total, perguntas: estado.perguntas.map(p => p.id), erros: estado.erros, facil: "", aprendeu: "" };
+  const lista = lerResultados().concat(registro), posicao = lista.length - 1;
+  gravarResultados(lista);
+  const recado = taxa === 100 ? "Excelente! Você acertou tudo. Ensine alguém da sua família."
+    : taxa >= 60 ? "Muito bem! Falta pouco para acertar tudo."
+    : "Bom começo! Jogue de novo: as explicações ajudam a lembrar.";
+  const escolha = (id, texto) => `<h2><label for="${id}">${texto}</label></h2>
+    <select id="${id}"><option value="">Escolha uma opção</option>${NOTAS.map(x => `<option>${x}</option>`).join("")}</select>`;
+  mostrar(`
+    <h1 tabindex="-1" data-foco>Você terminou!</h1>
+    <p class="pontos">${acertos} de ${total}</p>
+    <p>${recado}</p>
+    ${escolha("facil", "O quiz foi fácil de usar? (opcional)")}
+    ${escolha("aprendeu", "Você aprendeu algo novo? (opcional)")}
+    <div class="acoes">
+      <button type="button" class="botao" id="denovo">Jogar de novo</button>
+      <button type="button" class="botao leve" id="outro">Escolher outro tema</button>
+      <button type="button" class="botao leve" id="proximo">Passar para outra pessoa</button>
+    </div>`);
+  ["facil", "aprendeu"].forEach(campo => {
+    $(campo).onchange = e => { registro[campo] = e.target.value; lista[posicao] = registro; gravarResultados(lista); };
+  });
+  $("denovo").onclick = () => iniciar(tema);
+  $("outro").onclick = telaInicio;
+  $("proximo").onclick = () => { faixaAtual = ""; telaInicio(); };
+}
+
+// ---------- Área do responsável: coleta de resultados ----------
+function agrupar(lista, campo) {
+  const g = {};
+  lista.forEach(r => {
+    const x = g[r[campo]] || (g[r[campo]] = { partidas: 0, acertos: 0, total: 0 });
+    x.partidas++; x.acertos += r.acertos; x.total += r.total;
+  });
+  return g;
+}
+function tabela(titulo, grupos) {
+  return `<h2>${titulo}</h2><div class="rolagem"><table><tr><th>${titulo === "Por tema" ? "Tema" : "Idade"}</th><th>Partidas</th><th>Acertos</th></tr>
+    ${Object.entries(grupos).map(([k, x]) => `<tr><td>${k}</td><td>${x.partidas}</td><td>${porcento(x.acertos, x.total)}%</td></tr>`).join("")}</table></div>`;
+}
+function telaResponsavel() {
+  estado = null;
+  const lista = lerResultados();
+  if (!lista.length) {
+    mostrar(`<h1 tabindex="-1" data-foco>Área do responsável</h1>
+      <p>Ainda não há partidas terminadas neste aparelho.</p>
+      <div class="acoes"><button type="button" class="botao" id="voltar">Voltar ao início</button></div>`);
+    $("voltar").onclick = telaInicio;
+    return;
+  }
+  const soma = c => lista.reduce((s, r) => s + r[c], 0);
+  const textos = {}, erros = {};
+  Object.values(BANCO).forEach(t => t.perguntas.forEach(p => { textos[p.id] = p.texto; }));
+  lista.forEach(r => r.perguntas.forEach(id => {
+    const e = erros[id] || (erros[id] = { vezes: 0, erros: 0 });
+    e.vezes++; if (r.erros.includes(id)) e.erros++;
+  }));
+  const dificeis = Object.entries(erros).filter(([, e]) => e.erros)
+    .sort((a, b) => b[1].erros / b[1].vezes - a[1].erros / a[1].vezes || b[1].erros - a[1].erros).slice(0, 5);
+  const opiniao = c => NOTAS.map(n => `${n}: ${lista.filter(r => r[c] === n).length}`).join(" | ");
+  mostrar(`
+    <h1 tabindex="-1" data-foco>Área do responsável</h1>
+    <p>Partidas terminadas neste aparelho: <b>${lista.length}</b>, com <b>${porcento(soma("acertos"), soma("total"))}%</b> de acertos.</p>
+    ${semArmazenamento ? "<p><b>Atenção:</b> este navegador não salva dados. Baixe a planilha antes de fechar a página.</p>" : ""}
+    ${tabela("Por tema", agrupar(lista, "tema"))}
+    ${tabela("Por idade", agrupar(lista, "faixa"))}
+    <h2>Perguntas com mais erros</h2>
+    ${dificeis.length ? `<ol>${dificeis.map(([id, e]) => `<li>${textos[id]} (${e.erros} de ${e.vezes})</li>`).join("")}</ol>` : "<p>Nenhum erro registrado.</p>"}
+    <h2>Opinião dos participantes</h2>
+    <p>Fácil de usar? ${opiniao("facil")}</p>
+    <p>Aprendeu algo novo? ${opiniao("aprendeu")}</p>
+    <div class="acoes">
+      <button type="button" class="botao" id="baixar">Baixar planilha (CSV)</button>
+      <button type="button" class="botao leve" id="apagar">Apagar resultados</button>
+      <button type="button" class="botao leve" id="voltar">Voltar ao início</button>
+    </div>`);
+  $("voltar").onclick = telaInicio;
+  $("baixar").onclick = () => {
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([gerarCSV(lista)], { type: "text/csv;charset=utf-8" }));
+    link.download = "resultados-quiz.csv";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  };
+  $("apagar").onclick = () => {
+    if (confirm("Apagar todos os resultados deste aparelho? Não dá para desfazer.")) { gravarResultados([]); telaResponsavel(); }
+  };
+}
+window.gerarCSV = function (lista) {
+  const linhas = [["Data e hora", "Idade", "Tema", "Acertos", "Total", "Perguntas erradas", "Fácil de usar", "Aprendeu algo novo"]]
+    .concat(lista.map(r => [new Date(r.quando).toLocaleString("pt-BR"), r.faixa, r.tema, r.acertos, r.total,
+                            r.erros.join(" "), r.facil, r.aprendeu]));
+  return "\ufeff" + linhas.map(l => l.map(c => `"${String(c).replace(/"/g, '""')}"`).join(";")).join("\r\n");
+};
+
+// ---------- Ajustes de acessibilidade ----------
+let escala = 1;
+function ajustarLetra(passo) {
+  escala = Math.min(1.6, Math.max(0.8, Math.round((escala + passo) * 10) / 10));
+  document.documentElement.style.setProperty("--escala", escala);
+}
+$("menor").onclick = () => ajustarLetra(-0.2);
+$("maior").onclick = () => ajustarLetra(0.2);
+$("contraste").onclick = e => e.currentTarget.setAttribute("aria-pressed", document.body.classList.toggle("contraste"));
+$("responsavel").onclick = telaResponsavel;
+telaInicio();
+</script>
+</body>
+</html>

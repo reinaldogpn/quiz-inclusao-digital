@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><meta charset="utf-8"><title>Testes do Quiz</title>
+<style>body{font-family:Arial,sans-serif;margin:1rem}iframe{border:1px solid #999}</style></head>
+<body>
+<!-- Precisa ser aberto por um servidor local: python -m http.server 8080, depois http://localhost:8080/testes.html -->
+<h1>Testes do Quiz de Inclusão Digital</h1>
+<pre id="saida">Executando...</pre>
+<iframe id="app" width="390" height="700" title="Quiz em teste"></iframe>
+<script>
+"use strict";
+const app = document.getElementById("app"), saida = document.getElementById("saida");
+const linhas = [];
+let falhas = 0;
+const conferir = (id, texto, ok) => { linhas.push(`${ok ? "PASSOU" : "FALHOU"} ${id} ${texto}`); if (!ok) falhas++; };
+const doc = () => app.contentDocument, q = s => doc().querySelector(s), todos = s => [...doc().querySelectorAll(s)];
+const carregar = () => new Promise(r => { app.onload = r; app.src = "index.html?teste=1&n=" + Math.random(); });
+const banco = () => Object.values(app.contentWindow.BANCO).flatMap(t => t.perguntas);
+const perguntaAtual = () => banco().find(p => p.texto === q("legend").textContent);
+function responder(certo) {
+  const p = perguntaAtual();
+  todos(".opcao").find(o => (o.querySelector("span").textContent === p.opcoes[0]) === certo).click();
+  q("#confirmar").click();
+  return p;
+}
+function jogar(tema, acertar) {
+  q(`[data-tema=${tema}]`).click();
+  let n = 0;
+  while (q("legend")) { responder(acertar(n)); n++; q("#confirmar").click(); }
+  return n;
+}
+const semRolagemLateral = () => doc().documentElement.scrollWidth <= doc().documentElement.clientWidth;
+
+(async () => {
+  localStorage.removeItem("quiz-teste");
+  await carregar();
+
+  const b = banco();
+  conferir("CT01", "banco com 20 perguntas, ids únicos, 3 opções diferentes e explicação",
+    b.length === 20 && new Set(b.map(p => p.id)).size === 20 && b.every(p => new Set(p.opcoes).size === 3 && p.porque));
+
+  q("[data-tema=golpes]").click();
+  conferir("CT02", "RF01: pergunta de múltipla escolha do tema escolhido",
+    todos("input[name=op]").length === 3 && perguntaAtual().id.startsWith("G"));
+  conferir("CT03", "confirmar fica bloqueado sem escolha", q("#confirmar").disabled);
+  let p = responder(true);
+  conferir("CT04", "RF02: explicação imediata no acerto",
+    q(".retorno.certa") && q("#retorno").textContent.includes(p.porque) && todos(".opcao.certa").length === 1 && !q(".opcao.errada"));
+  q("#confirmar").click();
+  p = responder(false);
+  conferir("CT05", "RF02: explicação imediata no erro, com a opção certa indicada",
+    q(".retorno.errada") && q("#retorno").textContent.includes(p.porque) && q(".opcao.certa") && q(".opcao.errada"));
+  q("#reiniciar").click();
+  conferir("CT06", "RF04: reiniciar no meio volta à pergunta 1", q("[data-foco]").textContent.includes("pergunta 1 de 5"));
+  q("#trocar").click();
+  conferir("CT07", "trocar de tema volta ao início sem gravar partida",
+    todos(".tema").length === 5 && !localStorage.getItem("quiz-teste"));
+
+  const n = jogar("senhas", i => i < 3);
+  conferir("CT08", "RF03: pontuação final correta (3 de 5)", n === 5 && q(".pontos").textContent === "3 de 5");
+  q("#facil").value = "Sim"; q("#facil").onchange({ target: q("#facil") });
+  q("#outro").click();
+  const m = jogar("misto", () => true);
+  conferir("CT09", "tema misto com 8 perguntas", m === 8 && q(".pontos").textContent === "8 de 8");
+
+  await carregar();
+  const salvos = JSON.parse(localStorage.getItem("quiz-teste"));
+  conferir("CT10", "coleta: resultados continuam salvos após fechar",
+    salvos.length === 2 && salvos[0].acertos === 3 && salvos[0].erros.length === 2 && salvos[0].facil === "Sim");
+  q("#responsavel").click();
+  conferir("CT11", "coleta: resumo do responsável (11 de 13 = 85%)",
+    q("#tela").textContent.includes("85%") && todos("ol li").length === 2);
+  const csv = app.contentWindow.gerarCSV(salvos).split("\r\n");
+  conferir("CT12", "coleta: planilha CSV com cabeçalho e uma linha por partida",
+    csv.length === 3 && csv.every(l => l.split(";").length === 8));
+
+  let largOk = true;
+  for (const larg of [320, 390, 768, 1280]) {
+    app.width = larg;
+    await carregar(); largOk = largOk && semRolagemLateral();
+    q("[data-tema=cidadania]").click(); largOk = largOk && semRolagemLateral();
+    responder(false); largOk = largOk && semRolagemLateral();
+    for (let i = 0; i < 3; i++) q("#maior").click();
+    largOk = largOk && semRolagemLateral();
+  }
+  conferir("CT13", "RNF01: sem rolagem lateral em 320, 390, 768 e 1280 px, mesmo com letra ampliada", largOk);
+
+  app.width = 390; await carregar();
+  const alturaMin = Math.min(...todos("#tela button, #tela select").map(e => e.getBoundingClientRect().height));
+  q("#contraste").click();
+  conferir("CT14", "RNF02: botões com 48 px ou mais e modo de alto contraste",
+    alturaMin >= 48 && doc().body.classList.contains("contraste"));
+
+  await carregar();
+  q("[data-tema=golpes]").click(); responder(false);
+  const corBorda = s => app.contentWindow.getComputedStyle(q(s)).borderTopColor;
+  conferir("CT16", "RF02: opção errada em vermelho e certa em verde",
+    corBorda(".opcao.errada") === "rgb(161, 38, 34)" && corBorda(".opcao.certa") === "rgb(20, 102, 58)");
+
+  const html = await (await fetch("index.html")).text(), kb = new Blob([html]).size / 1024;
+  conferir("CT15", `RNF03: arquivo único de ${kb.toFixed(1)} KB, sem baixar nada de fora`,
+    kb < 100 && !/(src|href)="?https?:/i.test(html) && app.contentWindow.performance.getEntriesByType("resource").length === 0);
+
+  localStorage.removeItem("quiz-teste");
+  saida.textContent = linhas.join("\n") + `\nTOTAL: ${linhas.length - falhas} de ${linhas.length} passaram`;
+})().catch(e => { saida.textContent = linhas.join("\n") + "\nERRO: " + e.stack; });
+</script>
+</body>
+</html>
